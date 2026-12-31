@@ -21,27 +21,27 @@ button:active{background:#FFE3A1}
 <div id="w">Opening…</div></div>
 <script>
 (function(){
-var SK='pipLettersGate2',N=600000,busy=false,data=null;
+var SK='trcGate1',OLD='pipLettersGate2',N=600000,SRC='app.bin',busy=false,data=null;
 var f=document.getElementById('f'),i=document.getElementById('i'),w=document.getElementById('w'),t=document.getElementById('t');
 f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(busy||!v)return;go(v,false)};
-function load(){if(!data){data=fetch('app.bin?v=11ad8a2f9d').then(function(r){if(!r.ok)throw new Error('net');return r.arrayBuffer()},function(){throw new Error('net')})}return data}
+function load(){if(!data){data=fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('net');return r.arrayBuffer()},function(){throw new Error('net')})}return data}
 function open(pw){return load().then(function(buf){
   var u=new Uint8Array(buf),salt=u.slice(0,16),iv=u.slice(16,28),ct=u.slice(28);
   return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(km){
     return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:N,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])
   }).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct)})
-  .then(function(pt){return new TextDecoder().decode(pt)})})}
+  .then(function(pt){var b=new Uint8Array(pt),h='';for(var k=0;k<Math.min(1024,b.length);k++)h+=String.fromCharCode(b[k]);return new TextDecoder(/charset=["']?windows-1252/i.test(h)?'windows-1252':'utf-8').decode(b)})})}
 function show(wait){f.style.display=wait?'none':'block';t.style.display=wait?'none':'block';w.style.display=wait?'block':'none'}
 function go(pw,auto){busy=true;show(true);
-  open(pw).then(function(html){try{localStorage.setItem(SK,pw)}catch(e){}
+  open(pw).then(function(html){try{localStorage.setItem(SK,pw)}catch(e){}try{navigator.storage.persist()}catch(e){}
     document.open();document.write(html);document.close();
   }).catch(function(e){busy=false;show(false);
     if(e&&e.message==='net'){data=null;t.textContent='No internet. Try again.';return}
-    if(auto){try{localStorage.removeItem(SK)}catch(x){}return}
+    if(auto){try{localStorage.removeItem(SK);localStorage.removeItem(OLD)}catch(x){}return}
     i.value='';t.textContent='Not right. Try again.';f.className='bad';setTimeout(function(){f.className=''},450);});}
 load().catch(function(){data=null});
 try{localStorage.removeItem('pipLettersGate1')}catch(e){}
-var saved=null;try{saved=localStorage.getItem(SK)}catch(e){}
+var saved=null;try{saved=localStorage.getItem(SK)||localStorage.getItem(OLD)}catch(e){}
 if(saved){go(saved,true)}
 })();
 </script></body></html>
