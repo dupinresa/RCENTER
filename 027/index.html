@@ -14,34 +14,40 @@ input,button{font:inherit;font-size:24px;box-sizing:border-box;width:100%;height
 input{background:#fff;color:#2B2B3A;text-align:center;margin-bottom:12px;padding:0 12px}
 button{font-weight:700;background:#F4A300;color:#2B2B3A;cursor:pointer}
 button:active{background:#FFE3A1}
-#w{display:none;font-size:22px}
+#f{display:none}#w{font-size:22px}
 </style></head><body>
-<div id="g"><h1>Book 027: Lesson 015+a - o or u</h1><p id="t">Type the password.</p>
+<div id="g"><h1>Book 027: Lesson 015+a - o or u</h1><p id="t"></p>
 <form id="f"><input id="i" type="text" aria-label="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64"><button type="submit">Open</button></form>
 <div id="w">Opening…</div></div>
 <script>
 (function(){
-var SK='trcGate1',OLD='pipLettersGate2',N=600000,SRC='app.bin',busy=false,data=null;
-var f=document.getElementById('f'),i=document.getElementById('i'),w=document.getElementById('w'),t=document.getElementById('t');
-f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(busy||!v)return;go(v,false)};
-function load(){if(!data){data=fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('net');var c=r.clone();return r.arrayBuffer().then(function(x){try{caches.open('trcApps').then(function(k){return k.put(SRC,c)}).catch(function(){})}catch(e){}return x})}).catch(function(){return caches.open('trcApps').then(function(k){return k.match(SRC)}).then(function(m){if(!m)throw 0;return m.arrayBuffer()}).catch(function(){throw new Error('net')})})}return data}
-function open(pw){return load().then(function(buf){
-  var u=new Uint8Array(buf),salt=u.slice(0,16),iv=u.slice(16,28),ct=u.slice(28);
-  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(km){
-    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:N,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])
-  }).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct)})
-  .then(function(pt){var b=new Uint8Array(pt),h='';for(var k=0;k<Math.min(1024,b.length);k++)h+=String.fromCharCode(b[k]);return new TextDecoder(/charset=["']?windows-1252/i.test(h)?'windows-1252':'utf-8').decode(b)})})}
-function show(wait){f.style.display=wait?'none':'block';t.style.display=wait?'none':'block';w.style.display=wait?'block':'none'}
-function go(pw,auto){busy=true;show(true);
-  open(pw).then(function(html){try{localStorage.setItem(SK,pw)}catch(e){}try{navigator.storage.persist()}catch(e){}
-    document.open();document.write(html);document.close();
-  }).catch(function(e){busy=false;show(false);
-    if(e&&e.message==='net'){data=null;t.textContent='The app did not load. Wait a little and try again.';return}
-    if(auto){try{localStorage.removeItem(SK);localStorage.removeItem(OLD)}catch(x){}return}
-    i.value='';t.textContent='Not right. Try again.';f.className='bad';setTimeout(function(){f.className=''},450);});}
-load().catch(function(){data=null});
-try{localStorage.removeItem('pipLettersGate1')}catch(e){}
-var saved=null;try{saved=localStorage.getItem(SK)||localStorage.getItem(OLD)}catch(e){}
-if(saved){go(saved,true)}
+var SRC='app.bin',KEY='../key/apps.json',SK='trcKey-apps',CN='trcApps2',busy=false,info=null,data=null;
+var $=function(x){return document.getElementById(x)},f=$('f'),i=$('i'),w=$('w'),t=$('t');
+var un=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})},to=function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))};
+function net(){return new Error('net')}
+function get(u,n){var again=function(){return new Promise(function(ok){setTimeout(ok,2500)}).then(function(){return get(u,n-1)})};
+  return fetch(u,{cache:'no-cache'}).then(function(r){if(r.ok)return r;if(n>0)return again();throw net()},function(){if(n>0)return again();throw net()})}
+function load(u,n){return get(u,n).then(function(r){return r.arrayBuffer()}).then(function(x){var same=function(){return x};try{return caches.open(CN).then(function(k){return k.put(u,new Response(x.slice(0)))}).then(same,same)}catch(e){return x}})
+  .catch(function(){return caches.open(CN).then(function(k){return k.match(u)}).then(function(m){if(!m)throw 0;return m.arrayBuffer()}).catch(function(){throw net()})})}
+function app(){if(!data){data=load(SRC,2);data.catch(function(){data=null})}return data}
+function show(form,msg){f.style.display=form?'block':'none';w.style.display=form?'none':'block';t.textContent=msg||''}
+function run(raw){show(false);return app().then(function(b){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))})})
+  .then(function(pt){var b=new Uint8Array(pt),h='';for(var k=0;k<Math.min(1024,b.length);k++)h+=String.fromCharCode(b[k]);
+    var html=new TextDecoder(/charset=["']?windows-1252/i.test(h)?'windows-1252':'utf-8').decode(b);try{navigator.storage.persist().catch(function(){})}catch(e){}
+    document.open();document.write(html);document.close()})}
+function fail(){show(true,'The app did not load. Wait a little and try again.')}
+f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(busy||!v)return;busy=true;show(false,'The first time is slow. Please wait.');
+  var ready=info?Promise.resolve(info):load(KEY,2).then(function(b){return info=JSON.parse(new TextDecoder().decode(b))});
+  ready.then(function(j){return crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:un(j.salt),iterations:j.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt'])})
+    .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},k,un(j.key))})
+    .then(function(raw){try{localStorage.setItem(SK,JSON.stringify({v:j.v,k:to(raw)}))}catch(e){}busy=false;return run(raw).catch(fail)},
+      function(){busy=false;i.value='';show(true,'Not right. Try again.');f.className='bad';setTimeout(function(){f.className=''},450)})})
+  .catch(function(){busy=false;fail()})};
+try{localStorage.removeItem('pipLettersGate1');localStorage.removeItem('pipLettersGate2');localStorage.removeItem('trcGate1');caches.delete('trcApps').catch(function(){})}catch(e){}
+var saved=null;try{saved=JSON.parse(localStorage.getItem(SK))}catch(e){}
+app().catch(function(){});
+load(KEY,1).then(function(b){info=JSON.parse(new TextDecoder().decode(b))}).catch(function(){}).then(function(){
+  if(saved&&saved.k&&(!info||info.v===saved.v)){run(un(saved.k)).catch(function(e){if(e&&e.message==='net')fail();else{try{localStorage.removeItem(SK)}catch(x){}show(true,'Type the password.')}})}
+  else show(true,'Type the password.')});
 })();
 </script></body></html>
