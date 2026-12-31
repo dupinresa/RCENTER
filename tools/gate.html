@@ -24,7 +24,8 @@ button:active{background:#FFE3A1}
 var SK='trcGate1',OLD='pipLettersGate2',N=600000,SRC='__SRC__',busy=false,data=null;
 var f=document.getElementById('f'),i=document.getElementById('i'),w=document.getElementById('w'),t=document.getElementById('t');
 f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(busy||!v)return;go(v,false)};
-function load(){if(!data){data=fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('net');var c=r.clone();return r.arrayBuffer().then(function(x){try{caches.open('trcApps').then(function(k){return k.put(SRC,c)}).catch(function(){})}catch(e){}return x})}).catch(function(){return caches.open('trcApps').then(function(k){return k.match(SRC)}).then(function(m){if(!m)throw 0;return m.arrayBuffer()}).catch(function(){throw new Error('net')})})}return data}
+function get(n){var again=function(){return new Promise(function(ok){setTimeout(ok,2500)}).then(function(){return get(n-1)})};return fetch(SRC,{cache:'no-cache'}).then(function(r){return !r.ok&&n>0?again():r},function(e){if(n>0)return again();throw e})}
+function load(){if(!data){data=get(2).then(function(r){if(!r.ok)throw new Error('net');var c=r.clone();return r.arrayBuffer().then(function(x){try{caches.open('trcApps').then(function(k){return k.put(SRC,c)}).catch(function(){})}catch(e){}return x})}).catch(function(){return caches.open('trcApps').then(function(k){return k.match(SRC)}).then(function(m){if(!m)throw 0;return m.arrayBuffer()}).catch(function(){throw new Error('net')})})}return data}
 function open(pw){return load().then(function(buf){
   var u=new Uint8Array(buf),salt=u.slice(0,16),iv=u.slice(16,28),ct=u.slice(28);
   return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(km){
