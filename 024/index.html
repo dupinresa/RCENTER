@@ -1,1 +1,53 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Book 024: Lesson 014 - The letter c</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;background:#FFF8E7;color:#2B2B3A;font:22px/1.5 system-ui,sans-serif}h1{font-size:30px;margin:0 16px 8px}</style></head><body><div><h1>Book 024: Lesson 014 - The letter c</h1><p>This app is coming soon.</p></div></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Book 024: Lesson 014 - The letter c</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#FFF8E7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2B2B3A;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#g{width:min(92vw,360px);text-align:center}
+h1{font-size:34px;margin:0 0 6px;font-weight:800}
+p{font-size:18px;margin:0 0 18px;color:#5A5A6A}
+form.bad{animation:s .4s}
+@keyframes s{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+input,button{font:inherit;font-size:24px;box-sizing:border-box;width:100%;height:64px;border-radius:18px;border:3px solid #2B2B3A}
+input{background:#fff;color:#2B2B3A;text-align:center;margin-bottom:12px;padding:0 12px}
+button{font-weight:700;background:#F4A300;color:#2B2B3A;cursor:pointer}
+button:active{background:#FFE3A1}
+#f{display:none}#w{font-size:22px}
+</style></head><body>
+<div id="g"><h1>Book 024: Lesson 014 - The letter c</h1><p id="t"></p>
+<form id="f"><input id="i" type="text" aria-label="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64"><button type="submit">Open</button></form>
+<div id="w">Opening…</div></div>
+<script>
+(function(){
+var SRC='https://raw.githubusercontent.com/dupinresa/RCENTER/main/024/app.bin',KEY='../key/apps.json',SK='trcKey-apps',CN='trcApps2',busy=false,info=null,data=null;
+var $=function(x){return document.getElementById(x)},f=$('f'),i=$('i'),w=$('w'),t=$('t');
+var un=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})},to=function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))};
+function net(){return new Error('net')}
+function get(u,n){var again=function(){return new Promise(function(ok){setTimeout(ok,2500)}).then(function(){return get(u,n-1)})};
+  return fetch(u,{cache:'no-cache'}).then(function(r){if(r.ok)return r;if(n>0)return again();throw net()},function(){if(n>0)return again();throw net()})}
+function load(u,n){return get(u,n).then(function(r){return r.arrayBuffer()}).then(function(x){var same=function(){return x};try{return caches.open(CN).then(function(k){return k.put(u,new Response(x.slice(0)))}).then(same,same)}catch(e){return x}})
+  .catch(function(){return caches.open(CN).then(function(k){return k.match(u)}).then(function(m){if(!m)throw 0;return m.arrayBuffer()}).catch(function(){throw net()})})}
+function app(){if(!data){data=load(SRC,2);data.catch(function(){data=null})}return data}
+function show(form,msg){f.style.display=form?'block':'none';w.style.display=form?'none':'block';t.textContent=msg||''}
+function run(raw){show(false);return app().then(function(b){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))})})
+  .then(function(pt){var b=new Uint8Array(pt),h='';for(var k=0;k<Math.min(1024,b.length);k++)h+=String.fromCharCode(b[k]);
+    var html=new TextDecoder(/charset=["']?windows-1252/i.test(h)?'windows-1252':'utf-8').decode(b);try{navigator.storage.persist().catch(function(){})}catch(e){}
+    document.open();document.write(html);document.close()})}
+function fail(){show(true,'It did not load. Wait a little and try again.')}
+f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(busy||!v)return;busy=true;show(false,'The first time is slow. Please wait.');
+  var ready=info?Promise.resolve(info):load(KEY,2).then(function(b){return info=JSON.parse(new TextDecoder().decode(b))});
+  ready.then(function(j){return crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:un(j.salt),iterations:j.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt'])})
+    .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},k,un(j.key))})
+    .then(function(raw){try{localStorage.setItem(SK,JSON.stringify({v:j.v,k:to(raw)}))}catch(e){}busy=false;return run(raw).catch(fail)},
+      function(){busy=false;i.value='';show(true,'Not right. Try again.');f.className='bad';setTimeout(function(){f.className=''},450)})})
+  .catch(function(){busy=false;fail()})};
+try{localStorage.removeItem('pipLettersGate1');localStorage.removeItem('pipLettersGate2');localStorage.removeItem('trcGate1');caches.delete('trcApps').catch(function(){})}catch(e){}
+var saved=null;try{saved=JSON.parse(localStorage.getItem(SK))}catch(e){}
+app().catch(function(){});
+load(KEY,1).then(function(b){info=JSON.parse(new TextDecoder().decode(b))}).catch(function(){}).then(function(){
+  if(saved&&saved.k&&(!info||info.v===saved.v)){run(un(saved.k)).catch(function(e){if(e&&e.message==='net')fail();else{try{localStorage.removeItem(SK)}catch(x){}show(true,'Type the password.')}})}
+  else show(true,'Type the password.')});
+})();
+</script></body></html>
