@@ -21,7 +21,7 @@ button:active{background:#FFE3A1}
 <div id="w">Opening…</div></div>
 <script>
 (function(){
-var SRC='app.bin',KEY='../key/apps.json',SK='trcKey-apps',CN='trcApps2',busy=false,info=null,data=null;
+var SRC='https://raw.githubusercontent.com/dupinresa/RCENTER/main/218/app.bin',KEY='../key/apps.json',SK='trcKey-apps',CN='trcApps2',busy=false,info=null,data=null;
 var $=function(x){return document.getElementById(x)},f=$('f'),i=$('i'),w=$('w'),t=$('t');
 var un=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})},to=function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))};
 function net(){return new Error('net')}
@@ -35,7 +35,7 @@ function run(raw){show(false);return app().then(function(b){return crypto.subtle
   .then(function(pt){var b=new Uint8Array(pt),h='';for(var k=0;k<Math.min(1024,b.length);k++)h+=String.fromCharCode(b[k]);
     var html=new TextDecoder(/charset=["']?windows-1252/i.test(h)?'windows-1252':'utf-8').decode(b);try{navigator.storage.persist().catch(function(){})}catch(e){}
     document.open();document.write(html);document.close()})}
-function fail(){show(true,'The app did not load. Wait a little and try again.')}
+function fail(){show(true,'It did not load. Wait a little and try again.')}
 f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(busy||!v)return;busy=true;show(false,'The first time is slow. Please wait.');
   var ready=info?Promise.resolve(info):load(KEY,2).then(function(b){return info=JSON.parse(new TextDecoder().decode(b))});
   ready.then(function(j){return crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:un(j.salt),iterations:j.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt'])})
