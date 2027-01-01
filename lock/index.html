@@ -10,7 +10,7 @@ const $=i=>document.getElementById(i),MAP={"001":"https://github.com/dupinresa/R
 const key=async(pw,salt,n)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:n,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
 $('g').onclick=async()=>{const f=$('f').files[0],pw=$('p').value.trim();$('n').style.display='none';
  if(!f||!pw){$('m').textContent='Pick a file and type the password first.';return}
- const m=/^(\d{3}[A-Za-z]?|[HSRhsr]\d\d)\b/.exec(f.name),slug=m?m[1].toLowerCase():/pip.?s letters/i.test(f.name)?'letters':'';
+ const m=/^(\d{3}[A-Za-z]?|[HSRhsr]\d\d)\b/.exec(f.name),slug=m?m[1].toLowerCase():/pip.?s.letters/i.test(f.name)?'letters':'';
  if(!MAP[slug]){$('m').textContent='I cannot tell which book this is. The file name must start with the book number, such as 050.';return}
  if(f.size>24e6){$('m').textContent='This file is too big. It must be under 24 MB.';return}
  $('g').disabled=true;$('m').textContent='Working…';
